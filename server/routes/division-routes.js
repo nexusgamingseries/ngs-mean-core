@@ -1,3 +1,4 @@
+const { reportMongoError } = require('../../mongoDiagnostics');
 const utils = require('../utils');
 const router = require('express').Router();
 const Division = require('../models/division-models');
@@ -77,6 +78,7 @@ router.get('/get/all', (req, res) => {
             response.message = utils.returnMessaging(req.originalUrl, 'Return division info', false, foundDiv);
             return response;
         }, (err) => {
+            reportMongoError('GET /api/division/get/all failed', err);
             response.status = 500;
             response.message = utils.returnMessaging(req.originalUrl, 'Error finding division', err);
             return response;

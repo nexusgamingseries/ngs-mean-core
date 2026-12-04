@@ -54,7 +54,8 @@ router.post('/delete/user', passport.authenticate('jwt', {
                         response.message = utils.returnMessaging(req.originalUrl, 'Cannot delete user that is captain', false, foundUser, null, null, logObj)
                         return response;
                     } else {
-                        return foundUser.remove().then((removed) => {
+                        return foundUser.deleteOne().then(() => {
+                            const removed = foundUser;
                             response.status = 200;
                             response.message = utils.returnMessaging(req.originalUrl, 'User removed', null, removed, null, logObj)
                             UserSub.scrubUser(removed.displayName);

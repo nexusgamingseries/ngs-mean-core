@@ -64,7 +64,7 @@ function Team(mongoObj) {
     }
 
     TeamClass.delete = function() {
-        return mongoObj.remove();
+        return mongoObj.deleteOne().then(() => mongoObj);
     }
 
 

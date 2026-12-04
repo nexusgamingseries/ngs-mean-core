@@ -314,7 +314,7 @@ router.post('/match/create/grandfinal', passport.authenticate('jwt', {
 
             matchObj.matchId = uniqid();
 
-            new Match(matchObj).save(
+            new Match(matchObj).save().then(
                 success => {
                     res.status(200).send(util.returnMessaging(path, 'Match Created', false, success, null, logInfo));
                 },

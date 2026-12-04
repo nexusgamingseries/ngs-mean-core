@@ -129,8 +129,11 @@ function removePendingQueueByUsername(username) {
         if (toDelete && toDelete.length > 0) {
             //iterate through and delete them
             toDelete.forEach(ele => {
-                ele.remove();
-                util.errLogger('queue-subs', null, username + ' scrubbed from pending queue.');
+                ele.deleteOne().then(() => {
+                    util.errLogger('queue-subs', null, username + ' scrubbed from pending queue.');
+                }, err => {
+                    util.errLogger('queue-subs', err, 'Error removing pending queue entry');
+                });
             });
         }
     }, (err) => {

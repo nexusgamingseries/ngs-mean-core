@@ -5,8 +5,11 @@ const math = require('./server/summarizeData/math');
 const util = require('./server/utils');
 
 // connect to mongo db
-mongoose.connect(process.env.mongoURI, () => {
+mongoose.connect(process.env.mongoURI).then(() => {
     console.log('connected to mongodb');
+}).catch(error => {
+    console.error('MongoDB connection failed', error.name, error.code);
+    process.exit(1);
 });
 
 async function resetMatches() {

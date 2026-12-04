@@ -197,7 +197,7 @@ router.post('/upsertDivision', passport.authenticate('jwt', {
                         found[key] = value;
                     });
 
-                    found.save().then(
+                    found.save().then().then(
                         (saved) => {
                             if (saved.public && divisionPriorState.public != saved.public) {
                                 TeamSubs.updateTeamDivHistory(saved.teams, saved.displayName);

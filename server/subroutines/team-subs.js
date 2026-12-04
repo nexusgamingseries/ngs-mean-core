@@ -66,7 +66,7 @@ function upsertTeamDivision(team, division) {
             //assign or replace its division with the provided
             foundTeam.divisionDisplayName = division.displayName;
             foundTeam.divisionConcat = division.divisionConcat;
-            foundTeam.save((success) => {
+            foundTeam.save().then((success) => {
                 logger(logObj);
             }, (err) => {
                 logObj.logLevel = 'ERROR';

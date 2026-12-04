@@ -59,7 +59,10 @@ loadConfig().then(
                     if (cluster.isMaster) {
 
                         //testing with two clusters until proofed in heroku
-                        worker.init();
+                        worker.init().catch(error => {
+                            console.error('Worker startup failed', error.name);
+                            process.exit(1);
+                        });
 
                         for (var i = 0; i < WORKERS; i++) {
                             console.log('forking cluster')

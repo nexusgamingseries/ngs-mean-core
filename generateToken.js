@@ -28,8 +28,11 @@ const CURRENT_WORKING_SEASON = 18;
 //bootstrap the program from AWS configs...
 loadConfig().finally(function () {
     // connect to mongo db
-    mongoose.connect(process.env.mongoURI, () => {
+    mongoose.connect(process.env.mongoURI).then(() => {
         console.log('connected to mongodb');
+    }).catch(error => {
+        console.error('MongoDB connection failed', error.name, error.code);
+        process.exit(1);
     });
 
     let tokenObject = {};

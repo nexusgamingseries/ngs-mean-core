@@ -31,15 +31,12 @@ const s3replayBucket = new AWS.S3({
 });
 
 //connect to mongo db
-mongoose.connect(
-    process.env.mongoURI,
-    {
-        useNewUrlParser: true,
-    },
-    () => {
-        console.log('connected to mongodb');
-    }
-);
+mongoose.connect(process.env.mongoURI).then(() => {
+    console.log('connected to mongodb');
+}).catch(error => {
+    console.error('MongoDB connection failed', error.name, error.code);
+    process.exit(1);
+});
 
 const findReplayQuery = {
     $and: [
@@ -110,7 +107,7 @@ async function reparseReplays() {
                             // console.log('data looks good...');
                         } else {
                             console.log('data looks bad!');
-                            let deleted = await Replay.findByIdAndRemove(
+                            let deleted = await Replay.findByIdAndDelete(
                                 replayData._id
                             ).then(
                                 del => {

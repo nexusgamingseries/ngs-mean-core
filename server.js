@@ -1,4 +1,4 @@
-const { app } = require('./serverConf');
+const { app, listen } = require('./serverConf');
 
 
 if (process.env.runNewRelic != 'false') {
@@ -38,7 +38,7 @@ const playerrank = require('./server/routes/player-rank-routes');
 const s3clientUploads = require('./server/routes/s3-client-direct-upload-routes');
 
 //load mongoose and other utilities 
-const mongoose = require('mongoose');
+const { connectMongo } = require('./mongoDiagnostics');
 const bodyParser = require('body-parser');
 const passport = require('passport');
 const passportSetup = require('./server/configs/passport-setup');
@@ -67,15 +67,6 @@ function startApp() {
     app.use(bodyParser.urlencoded({
         extended: false
     }));
-
-    //connect to mongo db
-    mongoose.set('useUnifiedTopology', true);
-    mongoose.set('useFindAndModify', false);
-    mongoose.connect(process.env.mongoURI, {
-        useNewUrlParser: true
-    }, () => {
-        console.log('connected to mongodb');
-    });
 
     var forceSsl = function(req, res, next) {
 
@@ -220,4 +211,7 @@ function startApp() {
 
 
 }
-startApp();
+connectMongo().then(() => {
+    startApp();
+    listen();
+}, () => process.exit(1));

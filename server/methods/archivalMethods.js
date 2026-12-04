@@ -210,10 +210,8 @@ async function archiveUser(user, actor) {
             throw error;
         } else {
 
-            let removed = dbUser.remove().then(
-                remove => {
-                    return remove
-                },
+            let removed = await dbUser.deleteOne().then(
+                () => dbUser,
                 err => {
                     let error = new CustomError('DeleteError', 'Error deleting!');
                     throw error;
@@ -326,7 +324,7 @@ async function retrieveAndRemoveArchiveUser(user) {
     );
     if (picked) {
         archivedUser = picked.toObject().object;
-        picked.remove();
+        await picked.deleteOne();
     }
     return archivedUser;
 }

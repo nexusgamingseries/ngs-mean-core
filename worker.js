@@ -11,7 +11,7 @@
   const playlistCuratorWorker = require('./server/workers/vods-playlist-curator');
   const kickOffStatsOfTheStormUpdate = require('./server/workers/kick-off-stats-of-the-storm-update');
 
-  const mongoose = require('mongoose');
+  const { connectMongo } = require('./mongoDiagnostics');
 
 
   const worker = {};
@@ -33,17 +33,11 @@
   }
 
 
-  worker.init = function() {
+  worker.init = async function() {
       let workersState = process.env.runWorkers;
 
       //connect to mongo db
-      mongoose.set('useUnifiedTopology', true);
-      mongoose.set('useFindAndModify', false);
-      mongoose.connect(process.env.mongoURI, {
-          useNewUrlParser: true
-      }, () => {
-          console.log('connected to mongodb');
-      });
+      await connectMongo();
 
       if (workersState == 'true') {
 

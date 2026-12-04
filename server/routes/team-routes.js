@@ -1,3 +1,4 @@
+const { reportMongoError } = require('../../mongoDiagnostics');
 const {
   confirmCaptain
 } = require("../methods/confirmCaptain");
@@ -76,6 +77,7 @@ router.get('/get/registered', (req, res) => {
         return response;
       },
       err => {
+        reportMongoError('GET /api/team/get/registered failed', err);
         response.status = 500;
         response.message = utils.returnMessaging(req.originalUrl, "Error querying teams.", err)
         return response;
