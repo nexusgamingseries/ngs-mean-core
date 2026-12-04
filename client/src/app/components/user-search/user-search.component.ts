@@ -1,5 +1,7 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
 import { FormControl } from '@angular/forms';
+import { EMPTY, Subscription, timer } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 
 import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
@@ -11,13 +13,12 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './user-search.component.html',
   styleUrls: ['./user-search.component.css']
 })
-export class UserSearchComponent implements OnInit {
+export class UserSearchComponent implements OnInit, OnDestroy {
 
   usersToFilter: any[] = [];
 
   noResults = false;
   priorSelect: any
-  lastChange: number = 0;
   selectedUser:any
   btnTxt:string
   cantClick:boolean = false;
@@ -75,49 +76,41 @@ export class UserSearchComponent implements OnInit {
   foundUsers: any[]
   search: string
 
-  unresolved = false;
-  constructor(private users: UserService, private Auth:AuthService) {
-    this.userCtrl.valueChanges.subscribe(
-      data => {
-        if(data && data.length>2){
-          this.disableButton = false;
-          //give this a delay so we don't swamp the server with calls! .875 seconds to make call
-          let timestamp = Date.now();
-          if (timestamp - this.lastChange > 1000) {
-            this.lastChange = timestamp;
-              this.users.userSearch(data, this.userSearchType).subscribe(res => {
-                if(res.length == 0){
-                  this.userCtrl.setErrors({'noMatch':true});
-                }
-                this.foundUsers = this.filterUsers(res, this.usersToFilter);
-                this.unresolved = false;
-              });
-          }else{
-            this.unresolved = true;
-          }
-        }
-      }
-    )
+  private searchSubscription: Subscription;
 
-  }
+  constructor(private users: UserService, private Auth: AuthService) {}
 
-  ngOnInit(){
-
-    if(this.filterSelf){
+  ngOnInit() {
+    if (this.filterSelf) {
       this.usersToFilter.push(this.Auth.getUser());
     }
 
-    setInterval(()=>{
-      if(this.unresolved){
-          this.users.userSearch(this.userCtrl.value, this.userSearchType).subscribe(res => {
-            if(res.length == 0){
-              this.userCtrl.setErrors({'noMatch':true});
-            }
-            this.foundUsers = this.filterUsers(res, this.usersToFilter);
-            this.unresolved=false;
-          });
+    this.searchSubscription = this.userCtrl.valueChanges.pipe(
+      switchMap(value => {
+        this.foundUsers = [];
+        this.message = '';
+        if (typeof value !== 'string' || value.trim().length < 3) {
+          return EMPTY;
+        }
+
+        this.disableButton = false;
+        return timer(400).pipe(
+          switchMap(() => this.users.userSearch(value.trim(), this.userSearchType)),
+          catchError(() => {
+            this.message = 'Search failed. Edit the battle tag to try again.';
+            return EMPTY;
+          })
+        );
+      })
+    ).subscribe(results => {
+      if (results.length === 0) {
+        this.userCtrl.setErrors({ noMatch: true });
       }
-    },1000)
+      this.foundUsers = this.filterUsers(results, this.usersToFilter);
+    });
   }
 
+  ngOnDestroy() {
+    this.searchSubscription.unsubscribe();
+  }
 }
